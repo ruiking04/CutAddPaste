@@ -1,9 +1,10 @@
-import numpy as np
 import os
+
+import numpy as np
 import pandas as pd
-from sklearn.preprocessing import StandardScaler
-from merlion.utils import TimeSeries
 from merlion.transform.normalize import MeanVarNormalize
+from merlion.utils import TimeSeries
+from sklearn.preprocessing import StandardScaler
 
 
 def norm(train, test):
@@ -18,15 +19,16 @@ def swat_preprocessing():
     # preprocess for SWaT. SWaT.A2_Dec2015, version 0
     dataset_folder = os.path.join('../data/', 'swat')
 
-    test_df = pd.read_excel(os.path.join(dataset_folder, 'SWaT_Dataset_Attack_v0.xlsx'), header=1)
-
+    # engine='openpyxl': pandas 1.1.4 mặc định dùng xlrd để đọc Excel, mà xlrd >= 2.0 không đọc được .xlsx
+    test_df = pd.read_excel(os.path.join(dataset_folder, 'SWaT_Dataset_Attack_v0.xlsx'), header=1, engine='openpyxl')
     test_df = test_df.set_index(' Timestamp')
+    # Chuyển nhãn thành số: attact -> 1, Normal -> 0
     test_df['label'] = np.where(test_df['Normal/Attack'] == 'Attack', 1, 0)
     # test_df.apply(lambda x: 1 if test_df['Normal/Attack'] == 'Attack' else 0)
     test_df = test_df.drop('Normal/Attack', axis=1)
     assert test_df.shape == (449919, 52)
 
-    train_df = pd.read_excel(os.path.join(dataset_folder, 'SWaT_Dataset_Normal_v0.xlsx'), header=1)
+    train_df = pd.read_excel(os.path.join(dataset_folder, 'SWaT_Dataset_Normal_v0.xlsx'), header=1, engine='openpyxl')
     # train_df = train_df.drop(columns=['Unnamed: 0', 'Unnamed: 52'])
     train_df = train_df.set_index(' Timestamp')
     train_df['label'] = np.where(train_df['Normal/Attack'] == 'Attack', 1, 0)
@@ -154,5 +156,5 @@ def other_datasets_no_Normalize(time_series, meta_data):
     return train_data, test_data, train_labels, test_labels
 
 if __name__ == "__main__":
-    # swat_preprocessing()
-    wadi_preprocessing()
+    swat_preprocessing()
+    # wadi_preprocessing()

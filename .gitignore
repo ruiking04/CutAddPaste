@@ -43,3 +43,7 @@ kaggle.json
 *.log
 wandb/
 .pytest_cache/
+
+# Local experiments; keep the helper used by run_seeds.py.
+experiments/*
+!experiments/select_by_rpa.py
